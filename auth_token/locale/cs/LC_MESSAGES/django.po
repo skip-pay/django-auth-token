@@ -221,6 +221,10 @@ msgstr "přihlašovací token"
 msgid "is primary"
 msgstr "primární"
 
+#: models.py:317
+msgid "application version"
+msgstr "verze aplikace"
+
 #: models.py:319
 msgid "mobile devices"
 msgstr "mobilní zařízení"

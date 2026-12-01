@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from germanium.decorators import data_consumer
 from germanium.test_cases.default import GermaniumTestCase
-from germanium.tools import assert_equal, assert_true, assert_false, assert_raises, assert_not_equal
+from germanium.tools import assert_equal, assert_true, assert_false, assert_raises, assert_not_equal, assert_is_none
 
 from auth_token.models import AuthorizationToken, MobileDevice, MobileDeviceAlreadyExists
 from auth_token.config import settings
@@ -71,6 +71,24 @@ class TokenTestCase(BaseTestCaseMixin, GermaniumTestCase):
         assert_false(mobile_device.is_primary)
         assert_equal(mobile_device.name, 'test')
         assert_equal(mobile_device.slug, 'test')
+
+    @data_consumer('create_user')
+    def test_mobile_device_should_be_created_with_app_version(self, user):
+        mobile_device = MobileDevice.objects.activate_or_create(uuid4(), user, app_version='4.21.0')
+        assert_equal(mobile_device.refresh_from_db().app_version, '4.21.0')
+
+    @data_consumer('create_user')
+    def test_mobile_device_should_be_created_without_app_version(self, user):
+        mobile_device = MobileDevice.objects.activate_or_create(uuid4(), user)
+        assert_is_none(mobile_device.refresh_from_db().app_version)
+
+    @data_consumer('create_user')
+    def test_deactivated_mobile_device_should_be_recreated_with_new_app_version(self, user):
+        uuid = uuid4()
+        mobile_device = MobileDevice.objects.activate_or_create(uuid, user, app_version='4.20.0')
+        mobile_device.change_and_save(is_active=False)
+        mobile_device = MobileDevice.objects.activate_or_create(uuid, user, app_version='4.21.0')
+        assert_equal(mobile_device.refresh_from_db().app_version, '4.21.0')
 
     @data_consumer('create_user')
     def test_mobile_device_login_token_should_be_updated_with_check_login_token(self, user):
