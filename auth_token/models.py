@@ -229,7 +229,7 @@ class MobileDeviceAlreadyExists(Exception):
 
 class MobileDeviceQuerySet(SmartQuerySet):
 
-    def activate_or_create(self, uuid, user, user_agent='', name=None, slug=None, is_primary=True):
+    def activate_or_create(self, uuid, user, user_agent='', name=None, slug=None, is_primary=True, app_version=None):
         """
         This method must be called when user is authenticated.
         It creates a new MobileDevice with auto generated token for the device and returns token.
@@ -242,7 +242,8 @@ class MobileDeviceQuerySet(SmartQuerySet):
             'is_active': True,
             'name': name,
             'slug': slug,
-            'is_primary': is_primary
+            'is_primary': is_primary,
+            'app_version': app_version,
         }
         mobile_device, is_created_mobile_device = self.get_or_create(
             uuid=uuid,
@@ -311,6 +312,12 @@ class MobileDevice(SmartModel):
     is_primary = models.BooleanField(
         verbose_name=_('is primary'),
         default=False
+    )
+    app_version = models.CharField(
+        verbose_name=_('application version'),
+        max_length=20,
+        null=True,
+        blank=True,
     )
 
     class Meta:
